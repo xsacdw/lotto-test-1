@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lotto-test-1.pages.dev/sitemap.xml
