@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍀 로또 번호 추천기 | Lucky Lotto</title>
+  <meta name="description" content="행운의 로또 번호를 추천받아보세요! 한 번에 5게임을 추천해 드립니다.">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0a0e27;
+      --bg-secondary: #131842;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --text-primary: #f0f0ff;
+      --text-secondary: #8b8fad;
+      --accent-gold: #ffd700;
+      --accent-pink: #ff6b9d;
+      --accent-blue: #4ecdc4;
+      --accent-purple: #a78bfa;
+      --glow-gold: rgba(255, 215, 0, 0.3);
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: hidden;
+      position: relative;
+      padding-top: 4rem;
+      padding-bottom: 2rem;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(ellipse at 20% 50%, rgba(78, 205, 196, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(167, 139, 250, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(255, 107, 157, 0.06) 0%, transparent 50%);
+      z-index: 0;
+      animation: bgShift 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgShift {
+      0% { opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      opacity: 0;
+      animation: floatParticle linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 900px;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+
+    /* Logo / Title */
+    .logo {
+      font-size: 3.5rem;
+      margin-bottom: 0.5rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #ffaa00 50%, var(--accent-pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      margin-bottom: 2.5rem;
+      font-weight: 400;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 28px;
+      padding: 2rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      margin-bottom: 2rem;
+    }
+
+    /* Multi-game containers */
+    .games-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .game-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 20px;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+    }
+
+    .game-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .game-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      width: 60px;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .balls-container {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .ball {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+      position: relative;
+      opacity: 0;
+      transform: scale(0) rotate(-180deg);
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 
+        0 4px 15px rgba(0, 0, 0, 0.3),
+        inset 0 2px 4px rgba(255, 255, 255, 0.3),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .ball.show {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .ball::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 12px;
+      width: 16px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      transform: rotate(-20deg);
+    }
+
+    /* Ball colors by range */
+    .ball.range-1 { background: linear-gradient(145deg, #ffc107, #ff9800); }
+    .ball.range-10 { background: linear-gradient(145deg, #42a5f5, #1565c0); }
+    .ball.range-20 { background: linear-gradient(145deg, #ef5350, #c62828); }
+    .ball.range-30 { background: linear-gradient(145deg, #78909c, #37474f); }
+    .ball.range-40 { background: linear-gradient(145deg, #66bb6a, #2e7d32); }
+
+    .ball.bonus {
+      border: 3px solid var(--accent-gold);
+    }
+
+    .plus-sign {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.4s ease;
+    }
+
+    .plus-sign.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Placeholder */
+    .placeholder {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      padding: 3rem;
+      width: 100%;
+    }
+
+    .placeholder-icon {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.5;
+    }
+
+    /* Button */
+    .btn-generate {
+      position: relative;
+      padding: 18px 64px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      color: #0a0e27;
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #ffaa00 100%);
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 25px rgba(255, 215, 0, 0.3);
+      letter-spacing: 0.5px;
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 35px rgba(255, 215, 0, 0.4);
+    }
+
+    .btn-generate:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .btn-generate.spinning {
+      pointer-events: none;
+      animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
+    }
+
+    /* History section */
+    .history-section {
+      margin-top: 2rem;
+      width: 100%;
+    }
+
+    .history-title {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .history-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    .history-item-group {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 1rem;
+      animation: slideIn 0.4s ease forwards;
+    }
+
+    .history-item-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .history-row:last-child { margin-bottom: 0; }
+
+    .history-row .mini-ball {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .history-row .mini-plus {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer */
+    .footer {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      padding: 2rem;
+      text-align: center;
+      opacity: 0.6;
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall 3s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .game-row { flex-direction: column; gap: 8px; padding: 1.5rem 1rem; }
+      .game-label { width: auto; text-align: center; margin-bottom: 5px; }
+      .ball { width: 44px; height: 44px; font-size: 1rem; }
+      .container { padding-top: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <main class="container">
+    <div class="logo">🍀</div>
+    <h1>로또 번호 추천기</h1>
+    <p class="subtitle">한 번에 5게임을 추천해 드립니다. 행운을 빌어요!</p>
+
+    <div class="card">
+      <div id="gamesWrapper" class="games-wrapper">
+        <div class="placeholder">
+          <div class="placeholder-icon">🎱</div>
+          <div>아래 버튼을 누르면 5게임이 자동 생성됩니다</div>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="generateBtn" onclick="generateMultiLotto()">
+        ✨ 5게임 추천받기
+      </button>
+    </div>
+
+    <div class="history-section" id="historySection" style="display: none;">
+      <div class="history-title">
+        <span>📋</span>
+        <span>최근 추천 기록 (5게임 세트)</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    로또 번호는 무작위로 생성되며, 당첨을 보장하지 않습니다 🎲
+  </footer>
+
+  <script>
+    function createParticles() {
+      const container = document.getElementById('particles');
+      const colors = ['#ffd700', '#ff6b9d', '#4ecdc4', '#a78bfa', '#ff9800'];
+      for (let i = 0; i < 40; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDuration = (8 + Math.random() * 12) + 's';
+        particle.style.animationDelay = Math.random() * 10 + 's';
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.width = (2 + Math.random() * 4) + 'px';
+        particle.style.height = particle.style.width;
+        container.appendChild(particle);
+      }
+    }
+    createParticles();
+
+    const historyGroups = [];
+
+    function getBallColorClass(num) {
+      if (num <= 10) return 'range-1';
+      if (num <= 20) return 'range-10';
+      if (num <= 30) return 'range-20';
+      if (num <= 40) return 'range-30';
+      return 'range-40';
+    }
+
+    function getBallGradient(num) {
+      if (num <= 10) return 'linear-gradient(145deg, #ffc107, #ff9800)';
+      if (num <= 20) return 'linear-gradient(145deg, #42a5f5, #1565c0)';
+      if (num <= 30) return 'linear-gradient(145deg, #ef5350, #c62828)';
+      if (num <= 40) return 'linear-gradient(145deg, #78909c, #37474f)';
+      return 'linear-gradient(145deg, #66bb6a, #2e7d32)';
+    }
+
+    function generateMultiLotto() {
+      const btn = document.getElementById('generateBtn');
+      const wrapper = document.getElementById('gamesWrapper');
+      
+      btn.classList.add('spinning');
+      setTimeout(() => btn.classList.remove('spinning'), 500);
+
+      wrapper.innerHTML = '';
+      const currentGameGroup = [];
+
+      for (let g = 0; g < 5; g++) {
+        const numbers = [];
+        while (numbers.length < 7) {
+          const num = Math.floor(Math.random() * 45) + 1;
+          if (!numbers.includes(num)) numbers.push(num);
+        }
+        const main = numbers.slice(0, 6).sort((a, b) => a - b);
+        const bonus = numbers[6];
+        currentGameGroup.push({ main, bonus });
+
+        // Create UI row
+        const row = document.createElement('div');
+        row.className = 'game-row';
+        
+        const label = document.createElement('div');
+        label.className = 'game-label';
+        label.textContent = `Game ${g + 1}`;
+        row.appendChild(label);
+
+        const ballsContainer = document.createElement('div');
+        ballsContainer.className = 'balls-container';
+        row.appendChild(ballsContainer);
+        wrapper.appendChild(row);
+
+        // Animate balls
+        main.forEach((num, i) => {
+          const ball = document.createElement('div');
+          ball.className = `ball ${getBallColorClass(num)}`;
+          ball.textContent = num;
+          ballsContainer.appendChild(ball);
+          setTimeout(() => ball.classList.add('show'), 100 + (g * 150) + (i * 80));
+        });
+
+        const plus = document.createElement('div');
+        plus.className = 'plus-sign';
+        plus.textContent = '+';
+        ballsContainer.appendChild(plus);
+        setTimeout(() => plus.classList.add('show'), 100 + (g * 150) + (6 * 80));
+
+        const bonusBall = document.createElement('div');
+        bonusBall.className = `ball bonus ${getBallColorClass(bonus)}`;
+        bonusBall.textContent = bonus;
+        ballsContainer.appendChild(bonusBall);
+        setTimeout(() => bonusBall.classList.add('show'), 100 + (g * 150) + (7 * 80));
+      }
+
+      setTimeout(() => launchConfetti(), 100 + (4 * 150) + (7 * 80));
+
+      const now = new Date();
+      const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+      
+      historyGroups.unshift({ games: currentGameGroup, time: timeStr });
+      if (historyGroups.length > 5) historyGroups.pop();
+      updateHistory();
+    }
+
+    function updateHistory() {
+      const section = document.getElementById('historySection');
+      const list = document.getElementById('historyList');
+      if (historyGroups.length === 0) return;
+
+      section.style.display = 'block';
+      list.innerHTML = '';
+
+      historyGroups.forEach((group) => {
+        const groupEl = document.createElement('div');
+        groupEl.className = 'history-item-group';
+        
+        let html = `<div class="history-item-header"><span>SET RECOMMENDATION</span><span>${group.time}</span></div>`;
+        
+        group.games.forEach((game, idx) => {
+          html += `<div class="history-row">`;
+          game.main.forEach(num => {
+            html += `<div class="mini-ball" style="background:${getBallGradient(num)}">${num}</div>`;
+          });
+          html += `<span class="mini-plus">+</span>`;
+          html += `<div class="mini-ball" style="background:${getBallGradient(game.bonus)}; border: 1.5px solid var(--accent-gold);">${game.bonus}</div>`;
+          html += `</div>`;
+        });
+        
+        groupEl.innerHTML = html;
+        list.appendChild(groupEl);
+      });
+    }
+
+    function launchConfetti() {
+      const colors = ['#ffd700', '#ff6b9d', '#4ecdc4', '#a78bfa', '#ff9800'];
+      for (let i = 0; i < 60; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti-piece';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.top = '-10px';
+        confetti.style.width = (Math.random() * 10 + 5) + 'px';
+        confetti.style.height = confetti.style.width;
+        confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 4000);
+      }
+    }
+  </script>
+</body>
+</html>
